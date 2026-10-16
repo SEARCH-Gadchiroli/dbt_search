@@ -22,7 +22,7 @@ final as (
         educational_stream                          as "Educational Stream",
         educational_stream_1                        as "Educational Stream 1",
         current_status_of_work                      as "Current Status of Work",
-        person_years_social_action                  as "Person Years of Social Action as on 31st Mar'25",
+        person_years_social_action                  as "Person Years of Social Contribution as on 31st Mar'26",
         education_status                            as "Education_Status",
 
         -- ── Normalised location (from master data) ───────────────────────
