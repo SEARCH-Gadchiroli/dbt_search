@@ -1,44 +1,69 @@
 version: 2
+
 models:
-- name: staging_tribal_healtheducation
-  columns:
-  - name: date
-    description: Standardized date of the health education session, formatted as YYYY-MM-DD.
-  - name: health_education_topics
-    description: Topics covered during the health education session.
-  - name: area
-    description: Geographic area where the health education session was conducted.
-  - name: villages_in_karwafa_area
-    description: Number of villages in the Karwafa area involved in the session.
-  - name: villages_in_pendhari_area
-    description: Number of villages in the Pendhari area involved in the session.
-  - name: villages_in_dhanora_area
-    description: Number of villages in the Dhanora area involved in the session.
-  - name: villages_in_rangi_area
-    description: Number of villages in the Rangi area involved in the session.
-  - name: villages_in_murumgao_area
-    description: Number of villages in the Murumgao area involved in the session.
-  - name: session_conducted
-    description: Indicator of whether the health education session was conducted.
-  - name: reason_for_not_conducting_session
-    description: Reason provided for not conducting the session, if applicable.
-  - name: number_of_locations
-    description: Total number of locations where the session was held.
-  - name: location_1_name
-    description: Name of the first location where the session was conducted.
-  - name: location_1_participants
-    description: Number of participants at the first location.
-  - name: location_2_name
-    description: Name of the second location where the session was conducted.
-  - name: location_2_participants
-    description: Number of participants at the second location.
-  - name: location_3_name
-    description: Name of the third location where the session was conducted.
-  - name: location_3_participants
-    description: Number of participants at the third location.
-  - name: location_4_name
-    description: Name of the fourth location where the session was conducted.
-  - name: location_4_participants
-    description: Number of participants at the fourth location.
-  - name: total_number_of_participants
-    description: Total number of participants across all locations.
+  - name: staging_tribal_healtheducation
+    description: Staging model for parent Frappe table tabVillage_Health_Education. Filtered for non-cancelled records and deduplicated.
+    columns:
+      - name: session_id
+        description: Unique session document ID in Frappe (doc.name).
+        tests:
+          - not_null
+          - unique
+      - name: date
+        description: Standardized date of the health education session (YYYY-MM-DD).
+      - name: village
+        description: Village name linked from Village Profile.
+      - name: area
+        description: Geographic area where the health education session was conducted.
+      - name: session_conducted
+        description: Indicator of whether the health education session was conducted (Yes/No).
+      - name: reason_for_not_conducting_session
+        description: Reason provided for not conducting the session, if applicable.
+      - name: number_of_places
+        description: Number of places where the session was conducted.
+      - name: total_number_of_participants
+        description: Total number of participants across all locations.
+      - name: health_educator_name
+        description: Name of the health educator who conducted the session.
+      - name: search_driver_name
+        description: Name of the SEARCH vehicle driver.
+      - name: village_patil_met
+        description: Whether the Village Patil was met (Yes/No).
+      - name: village_patil_name
+        description: Name of the Village Patil met.
+      - name: village_patil_feedback
+        description: Feedback notes given by the Village Patil.
+      - name: reason_for_not_meeting_patil
+        description: Reason provided if Village Patil was not met.
+      - name: raw_village_health_education
+        description: Link reference to raw village health education doc.
+
+  - name: staging_tribal_healtheducation_topics
+    description: Staging model for child table tabVillage_Health_Education_Topic representing topics covered in each session.
+    columns:
+      - name: topic_row_id
+        description: Unique row ID of the child topic.
+      - name: session_id
+        description: Foreign key referencing session_id in staging_tribal_healtheducation.
+        tests:
+          - not_null
+      - name: topic_sequence
+        description: Sequence index (idx) of topic in the child table.
+      - name: topic
+        description: Topic name covered during the health education session.
+
+  - name: staging_tribal_healtheducation_locations
+    description: Staging model for child table tabVillage_Health_Education_Location representing locations and participant counts per session.
+    columns:
+      - name: location_row_id
+        description: Unique row ID of the child location.
+      - name: session_id
+        description: Foreign key referencing session_id in staging_tribal_healtheducation.
+        tests:
+          - not_null
+      - name: location_sequence
+        description: Sequence index (idx) of the location in the child table.
+      - name: location_name
+        description: Name of the location where session was held.
+      - name: participants
+        description: Number of participants at this location.

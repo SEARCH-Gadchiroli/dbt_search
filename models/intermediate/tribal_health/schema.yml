@@ -1,28 +1,46 @@
 version: 2
+
 models:
-- name: int_tribal_healtheducation
-  columns:
-  - name: date
-    description: Date of the health education session in YYYY-MM-DD format.
-  - name: health_education_topics
-    description: Topics covered during the health education session.
-  - name: area
-    description: Identifier for the geographic area where the session was conducted.
-  - name: area_name
-    description: Name of the specific area where the session was conducted.
-  - name: village_name
-    description: Name of the village within the area where the session was conducted.
-  - name: session_conducted
-    description: Indicator of whether the session was conducted (true/false).
-  - name: reason_for_not_conducting_session
-    description: Reason provided for not conducting the session, if applicable.
-  - name: number_of_locations
-    description: Total number of locations where the session was planned.
-  - name: location_sequence
-    description: Sequence number indicating the order of locations.
-  - name: location_name
-    description: Name of the specific location where participants attended.
-  - name: participants
-    description: Number of participants at the specific location.
-  - name: total_number_of_participants
-    description: Total number of participants across all locations for the session.
+  - name: int_tribal_healtheducation
+    description: Intermediate model combining session details with individual locations and aggregated topics.
+    columns:
+      - name: session_id
+        description: Unique session identifier from Frappe.
+      - name: date
+        description: Date of the health education session in YYYY-MM-DD format.
+      - name: health_education_topics
+        description: Comma-separated list of topics covered during the session.
+      - name: area
+        description: Identifier for the geographic area where the session was conducted.
+      - name: area_name
+        description: Name of the area.
+      - name: village_name
+        description: Name of the village where the session was conducted.
+      - name: session_conducted
+        description: Indicator of whether the session was conducted (Yes/No).
+      - name: reason_for_not_conducting_session
+        description: Reason provided for not conducting the session, if applicable.
+      - name: number_of_locations
+        description: Number of places where health education was conducted.
+      - name: location_sequence
+        description: Sequence index of the location in this session.
+      - name: location_name
+        description: Name of the location where participants gathered.
+      - name: participants
+        description: Number of participants at this location.
+      - name: total_number_of_participants
+        description: Total participants across all locations for the session.
+      - name: health_educator_name
+        description: Name of the health educator.
+      - name: search_driver_name
+        description: Name of the driver.
+      - name: village_patil_met
+        description: Indicator of whether Village Patil was met.
+      - name: village_patil_name
+        description: Name of the Village Patil.
+      - name: village_patil_feedback
+        description: Feedback from the Village Patil.
+      - name: reason_for_not_meeting_patil
+        description: Reason if Village Patil was not met.
+      - name: raw_village_health_education
+        description: Reference link to the raw submission.

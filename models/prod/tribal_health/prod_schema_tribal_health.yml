@@ -1,34 +1,39 @@
 version: 2
 models:
 - name: prod_tribal_healtheducation
-  description: 'Production-ready tribal health education table. Applies village name
-    normalisation (strips trailing punctuation, collapses spaces, maps known spelling
-    variants to canonical forms) via the normalised_village_tribal macro. Adds a combined
-    villages column, per-topic boolean flags via the topic_flags macro, and casts
-    numeric fields to integer. Ordered by date descending.
-
+  description: 'Production-ready tribal health education table built from Frappe tabVillage_Health_Education.
+    Applies village name normalisation via the normalised_village_tribal macro, pivots child locations into
+    location_1..4 columns for dashboard compatibility, adds per-topic boolean flags via topic_flags macro,
+    and includes new Frappe fields (educator, driver, patil engagement). Ordered by date descending.
     '
   columns:
+  - name: session_id
+    description: Unique session document ID from Frappe (doc.name)
+    tests:
+    - not_null
+    - unique
   - name: date
     description: Date of the health education session
     tests:
     - not_null
   - name: health_education_topics
-    description: Raw health education topics string for the session
+    description: Aggregated comma-separated topics covered in the session
   - name: area
     description: Area where the session was conducted
+  - name: village
+    description: Normalised village name linked from Village Profile
   - name: villages_in_karwafa_area
-    description: Normalised village names in Karwafa area
+    description: Normalised village name if session was in Karwafa area
   - name: villages_in_pendhari_area
-    description: Normalised village names in Pendhari area
+    description: Normalised village name if session was in Pendhari area
   - name: villages_in_dhanora_area
-    description: Normalised village names in Dhanora area
+    description: Normalised village name if session was in Dhanora area
   - name: villages_in_rangi_area
-    description: Normalised village names in Rangi area
+    description: Normalised village name if session was in Rangi area
   - name: villages_in_murumgao_area
-    description: Normalised village names in Murumgao area
+    description: Normalised village name if session was in Murumgao area
   - name: villages
-    description: All normalised village names across all areas, comma-separated
+    description: Normalised village name, falling back to area name if blank
   - name: session_conducted
     description: Whether the health education session was conducted (Yes/No)
   - name: reason_for_not_conducting_session
@@ -36,50 +41,59 @@ models:
   - name: number_of_locations
     description: Number of locations where health education was conducted (integer)
   - name: location_1_name
-    description: Name of the first location
+    description: Name of the first location (pivoted from locations child table)
   - name: location_1_participants
     description: Number of participants at location 1 (integer)
   - name: location_2_name
-    description: Name of the second location
+    description: Name of the second location (pivoted from locations child table)
   - name: location_2_participants
     description: Number of participants at location 2 (integer)
   - name: location_3_name
-    description: Name of the third location
+    description: Name of the third location (pivoted from locations child table)
   - name: location_3_participants
     description: Number of participants at location 3 (integer)
   - name: location_4_name
-    description: Name of the fourth location
+    description: Name of the fourth location (pivoted from locations child table)
   - name: location_4_participants
     description: Number of participants at location 4 (integer)
   - name: total_number_of_participants
     description: Total participants across all locations (integer)
+  - name: health_educator_name
+    description: Name of the health educator who conducted the session
+  - name: search_driver_name
+    description: Name of the SEARCH vehicle driver
+  - name: village_patil_met
+    description: Whether the Village Patil was met (Yes/No)
+  - name: village_patil_name
+    description: Name of the Village Patil met
+  - name: village_patil_feedback
+    description: Feedback notes from the Village Patil
+  - name: reason_for_not_meeting_patil
+    description: Reason if Village Patil was not met
+  - name: raw_village_health_education
+    description: Reference link to the raw Frappe submission
+
 - name: prod_tribal_healtheducation_by_topic
   description: 'Long-format production table with one row per topic per session. Built
-    by unpivoting the boolean topic flags from prod_tribal_healtheducation using the
-    get_health_education_topics macro. Row count equals sessions × topics covered.
-    Use this model in Metabase to filter by ''topic'' as a plain text field. To add
-    a new topic, only edit macros/health_education_topics.sql.
-
+    by joining prod_tribal_healtheducation directly with staging_tribal_healtheducation_topics.
+    Row count equals sessions × topics covered. Use this model in Metabase to filter by ''topic''
+    as a plain text field.
     '
   columns:
+  - name: session_id
+    description: Unique session document ID
+    tests:
+    - not_null
   - name: date
     description: Date of the health education session
     tests:
     - not_null
   - name: area
     description: Area where the session was conducted
+  - name: village
+    description: Normalised village name
   - name: villages
-    description: All normalised village names for the session, comma-separated
-  - name: villages_in_karwafa_area
-    description: Normalised village names in Karwafa area
-  - name: villages_in_pendhari_area
-    description: Normalised village names in Pendhari area
-  - name: villages_in_dhanora_area
-    description: Normalised village names in Dhanora area
-  - name: villages_in_rangi_area
-    description: Normalised village names in Rangi area
-  - name: villages_in_murumgao_area
-    description: Normalised village names in Murumgao area
+    description: Normalised village name or area fallback
   - name: session_conducted
     description: Whether the session was conducted (Yes/No)
   - name: reason_for_not_conducting_session
@@ -104,8 +118,21 @@ models:
     description: Participants at location 4
   - name: total_number_of_participants
     description: Total participants across all locations
+  - name: health_educator_name
+    description: Name of the health educator
+  - name: search_driver_name
+    description: Name of the driver
+  - name: village_patil_met
+    description: Whether Village Patil was met
+  - name: village_patil_name
+    description: Name of the Village Patil
+  - name: village_patil_feedback
+    description: Feedback notes from Village Patil
+  - name: reason_for_not_meeting_patil
+    description: Reason if Village Patil was not met
+  - name: raw_village_health_education
+    description: Reference link to raw submission
   - name: topic
-    description: Health education topic label for this row (one row per topic per
-      session)
+    description: Health education topic label for this row
     tests:
     - not_null

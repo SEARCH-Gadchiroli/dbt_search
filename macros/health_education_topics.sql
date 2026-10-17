@@ -9,7 +9,7 @@
         Each entry:
           - column_name : the boolean column produced in the prod table
           - keywords    : list of ILIKE patterns (without %)
-                          All variants / spellings go here.
+                          All variants / spellings go here (Marathi & English from Frappe).
     #}
     {% set topics = [
         {
@@ -19,38 +19,63 @@
                 "मच्‍छरदाणीचा वापर",
                 "मच्छरदाणीचा वापर",
                 "मच्‍छरदाणी",
-                "मच्छरदाणी"
+                "मच्छरदाणी",
+                "Mosquito Net",
+                "Mosquito Net Usage"
             ]
         },
         {
             "column_name": "topic_ushmaaghat",
             "label": "उष्माघात",
-            "keywords": ["उष्माघात"]
+            "keywords": [
+                "उष्माघात",
+                "Heat Stroke"
+            ]
         },
         {
             "column_name": "topic_kharuj",
             "label": "खरूज",
-            "keywords": ["खरुज", "खरूज"]
+            "keywords": [
+                "खरुज",
+                "खरूज",
+                "Scabies"
+            ]
         },
         {
             "column_name": "topic_gajkarn",
             "label": "गजकर्ण",
-            "keywords": ["गजकर्ण"]
+            "keywords": [
+                "गजकर्ण",
+                "Ringworm"
+            ]
         },
         {
             "column_name": "topic_jaipur_foot_camp",
             "label": "जयपुर फुट कॅम्प",
-            "keywords": ["जयपुर फुट"]
+            "keywords": [
+                "जयपुर फुट",
+                "Jaipur Foot",
+                "Jaipur Foot Camp"
+            ]
         },
         {
             "column_name": "topic_diarrhea",
             "label": "डायरिया",
-            "keywords": ["डायरिया"]
+            "keywords": [
+                "डायरिया",
+                "Diarrhea"
+            ]
         },
         {
             "column_name": "topic_back_pain",
             "label": "पाठ कंबरदुखी",
-            "keywords": ["पाठ कंबरदुखी", "पाठ-कंबरदुखी", "पाठ- कंबरदुखी"]
+            "keywords": [
+                "पाठ कंबरदुखी",
+                "पाठ-कंबरदुखी",
+                "पाठ- कंबरदुखी",
+                "Back Pain",
+                "LUMBAGO"
+            ]
         },
         {
             "column_name": "topic_water_purification",
@@ -59,18 +84,26 @@
                 "पाण्याचे शुद्धीकरण",
                 "पाण्‍याचे शुद्धीकरण",
                 "पाण्‍याचे शुध्‍दीकरण",
-                "पाण्याचे शुध्दीकरण"
+                "पाण्याचे शुध्दीकरण",
+                "Water Purification"
             ]
         },
         {
             "column_name": "topic_bp",
             "label": "बीपी",
-            "keywords": ["बीपी"]
+            "keywords": [
+                "बीपी",
+                "BP",
+                "Blood Pressure"
+            ]
         },
         {
             "column_name": "topic_paralysis",
             "label": "लकवा",
-            "keywords": ["लकवा"]
+            "keywords": [
+                "लकवा",
+                "Paralysis"
+            ]
         }
     ] %}
     {{ return(topics) }}
