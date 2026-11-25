@@ -2,16 +2,19 @@
 
 -- Stage 1: Extract raw questionnaire data using dynamic column generation
 -- Column counts: carrer(8) + criteria(9) + insecurities(10) + social_contribution(1)
---              + question(171) + finance(5) = 204 response columns
+--              + question(184) + finance(5) = 217 response columns
 with raw_questionnaire as (
     select
         participant_id,
         participant_name,
         workshop_name,
         workshop_phase,
+        -- batch arrives as '17', '10.2' or 'N17' (Nirman-prefixed from the
+        -- N17 sheets); strip the prefix so workshop_level can be derived downstream
+        {%- set batch_num = "nullif(regexp_replace(batch, '[^0-9.]', '', 'g'), '')::numeric" %}
         case
-            when batch::numeric < 10 then '0' || batch::numeric::text
-            else batch::numeric::text
+            when {{ batch_num }} < 10 then '0' || ({{ batch_num }})::text
+            else ({{ batch_num }})::text
         end as batch,
 
         -- Career columns (8 total: carrer_1 to carrer_8)
@@ -38,8 +41,8 @@ with raw_questionnaire as (
             else social_contribution
         end as social_contribution,
 
-        -- Question columns (178 total: question_1 to question_178)
-        {% for i in range(1, 179) %}
+        -- Question columns (184 total: question_1 to question_184)
+        {% for i in range(1, 185) %}
         question_{{ i }},
         {% endfor %}
 

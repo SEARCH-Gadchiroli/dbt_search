@@ -202,6 +202,12 @@ with base_data as (
         max(case when question_code = 'question_176' then coalesce(cast(response_int as text), response_text) end) as "I carefully consider my needs before making any purchases",
         max(case when question_code = 'question_177' then coalesce(cast(response_int as text), response_text) end) as "I realize the importance of having mentors (non-family elders) whom I can ask for continued growth input.",
         max(case when question_code = 'question_178' then coalesce(cast(response_int as text), response_text) end) as "I am actively cultivating relationship with mentor(s)",
+        max(case when question_code = 'question_179' then coalesce(cast(response_int as text), response_text) end) as "I have a conviction that I must contribute to social problem-solving",
+        max(case when question_code = 'question_180' then coalesce(cast(response_int as text), response_text) end) as "I believe that earning a lot of money is equivalent to having the freedom to live life on one's own terms",
+        max(case when question_code = 'question_181' then coalesce(cast(response_int as text), response_text) end) as "I understand the importance of values in making major decisions of my life",
+        max(case when question_code = 'question_182' then coalesce(cast(response_int as text), response_text) end) as "I have my reasonably well-crafted provisional purpose statement",
+        max(case when question_code = 'question_183' then coalesce(cast(response_int as text), response_text) end) as "I aspire for a higher goal and purpose in my life",
+        max(case when question_code = 'question_184' then coalesce(cast(response_int as text), response_text) end) as "All things considered, how satisfied are you with your life as a whole? (1-10)",
         -- Finance questions (5)
         max(case when question_code = 'finance_1' then coalesce(cast(response_int as text), response_text) end) as "Monthly income at age 25",
         max(case when question_code = 'finance_2' then coalesce(cast(response_int as text), response_text) end) as "Monthly income at age 30",

@@ -26,6 +26,10 @@
 -- When new questions are added, append a row with a NEW canonical
 -- code. If the same question is reused under a new code, add the
 -- alias → canonical mapping to the prod model's IN (...) clause.
+--
+-- question_179-184 come from the N17 Sept questionnaire. question_184
+-- is a 1-10 life-satisfaction item — question_37 is the 1-5 statement
+-- version, keep them apart.
 -- ─────────────────────────────────────────────────────────────
 
 with question_mapping as (
@@ -258,6 +262,13 @@ with question_mapping as (
     union all select 'question_176', 'questions', 'I carefully consider my needs before making any purchases', 'Consider needs before purchases'
     union all select 'question_177', 'questions', 'I realize the importance of having mentors (non-family elders) whom I can ask for continued growth input.', 'Realize importance of growth mentors'
     union all select 'question_178', 'questions', 'I am actively cultivating relationship with mentor(s)', 'Actively cultivating relationship with mentor'
+    union all select 'question_179', 'questions', 'I have a conviction that I must contribute to social problem-solving', 'Conviction to contribute to social problem-solving'
+    union all select 'question_180', 'questions', 'I believe that earning a lot of money is equivalent to having the freedom to live life on one''s own terms', 'Earning money equals freedom to live on own terms'
+    union all select 'question_181', 'questions', 'I understand the importance of values in making major decisions of my life', 'Importance of values in major life decisions'
+    union all select 'question_182', 'questions', 'I have my reasonably well-crafted provisional purpose statement', 'Have a provisional purpose statement'
+    union all select 'question_183', 'questions', 'I aspire for a higher goal and purpose in my life', 'Aspire for a higher goal and purpose'
+    union all select 'question_184', 'questions', 'All things considered, how satisfied are you with your life as a whole?', 'Life satisfaction (1-10 scale)'
+
     -- ── Finance ───────────────────────────────────────────────
     union all select 'finance_1', 'finance', 'Quote a figure of the monthly income (INR) that you think will make you feel financially secure At the age of 25 years', null
     union all select 'finance_2', 'finance', 'Quote a figure of the monthly income (INR) that you think will make you feel financially secure At the age of 30 years', null
