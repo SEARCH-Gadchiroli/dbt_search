@@ -5,8 +5,8 @@ with phase_counts as (
         r.batch,
         r.question_code,
         r.question,
-        count(case when r.workshop_phase = 'Pre' and r.response is not null and r.response not in ('None', '', '0') then 1 end) as pre_responses,
-        count(case when r.workshop_phase = 'Post' and r.response is not null and r.response not in ('None', '', '0') then 1 end) as post_responses
+        count(case when r.workshop_phase = 'Pre' and r.response is not null and r.response not in ('None', '') and (r.response != '0' or r.question_code = 'question_184') then 1 end) as pre_responses,
+        count(case when r.workshop_phase = 'Post' and r.response is not null and r.response not in ('None', '') and (r.response != '0' or r.question_code = 'question_184') then 1 end) as post_responses
     from {{ ref('prod_nirman_questionnaire_responses') }} r
     left join {{ ref('prod_nirman_demographics') }} d
         on r.response_id = d."Participant ID"

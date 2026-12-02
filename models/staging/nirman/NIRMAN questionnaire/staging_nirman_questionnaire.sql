@@ -42,9 +42,16 @@ with raw_questionnaire as (
         end as social_contribution,
 
         -- Question columns (184 total: question_1 to question_184)
-        {% for i in range(1, 185) %}
+        {% for i in range(1, 184) %}
         question_{{ i }},
         {% endfor %}
+        -- question_184 (0-10 life satisfaction): keep valid 0-10 answers, keep blanks/others NULL
+        case
+            when trim(cast(question_184 as text)) ~ '^[0-9]+(\.0+)?$'
+             and trim(cast(question_184 as text))::numeric between 0 and 10
+                then trim(cast(question_184 as text))::numeric::int
+            else null::int
+        end as question_184,
 
         -- Finance columns (5 total: finance_1 to finance_5)
         {% for i in range(1, 6) %}

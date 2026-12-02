@@ -736,8 +736,8 @@ models:
     description: Self-assessment applicability 1–5 (1 = least applicable, 5 = most
       applicable).
   - name: All things considered, how satisfied are you with your life as a whole?
-      (1-10)
-    description: Overall life satisfaction 1-10 (1 = least satisfied, 10 = most satisfied).
+      (0-10)
+    description: Overall life satisfaction 0-10 (0 = least satisfied, 10 = most satisfied).
       Distinct from the 1-5 statement version.
 - name: prod_nirman_question_phase_mismatches
   description: Identifies questions that were asked in one phase (Pre/Post) but omitted

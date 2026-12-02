@@ -40,7 +40,11 @@
         {% set check_sql %}
             select
                 {% for col in col_names %}
+                {%- if col == "All things considered, how satisfied are you with your life as a whole? (0-10)" %}
+                count(case when "{{ col }}" is not null and trim(cast("{{ col }}" as text)) not in ('', 'None', 'NA', 'N/A') then 1 end) as "{{ col }}"{% if not loop.last %},{% endif %}
+                {%- else %}
                 count(case when "{{ col }}" is not null and trim(cast("{{ col }}" as text)) not in ('', '0', 'None', 'NA', 'N/A') then 1 end) as "{{ col }}"{% if not loop.last %},{% endif %}
+                {%- endif %}
                 {% endfor %}
             from {{ q_relation }}
             where workshop_level = {{ w_lvl }} and workshop_phase = '{{ w_phase }}'
@@ -106,7 +110,10 @@ select
     d."Workshops Attended",
     d."Educational Stream",
     d."Current Status of Work",
-    d."Person Years of Social Contribution as on 31st Mar'26",
+    d."Person Years of Social Contribution as on 31st March latest",
+    d."Person Years of Social Contribution as on 31st Mar'25",
+    d."Started SIW in 2025-26",
+    d."Started SIW in 2026-27",
 
     -- ── Normalised location ───────────────────────────────────────────────────
     d."Native State",
@@ -123,6 +130,14 @@ select
     {%- for col_name in phase_cols.get(phase_alias, []) %}
         {%- if col_name == "During my productive lifetime I plan to engage in social contribution" %}
     , nullif(trim({{ phase_alias }}."{{ col_name }}"), '') as "{{ phase_prefix }} - {{ col_name }}"
+        {%- elif col_name == "All things considered, how satisfied are you with your life as a whole? (0-10)" %}
+    , case
+        when {{ phase_alias }}."{{ col_name }}" is null or trim(cast({{ phase_alias }}."{{ col_name }}" as text)) in ('', 'None', 'NA', 'N/A') then null
+        when trim(cast({{ phase_alias }}."{{ col_name }}" as text)) ~ '^[0-9]+(\.[0-9]+)?$'
+         and trim(cast({{ phase_alias }}."{{ col_name }}" as text))::numeric between 0 and 10
+            then trim(cast({{ phase_alias }}."{{ col_name }}" as text))::numeric
+        else null
+      end as "{{ phase_prefix }} - {{ col_name }}"
         {%- else %}
     , case
         when {{ phase_alias }}."{{ col_name }}" is null or trim(cast({{ phase_alias }}."{{ col_name }}" as text)) in ('', '0', 'None', 'NA', 'N/A') then null

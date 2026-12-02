@@ -28,7 +28,7 @@
 -- alias → canonical mapping to the prod model's IN (...) clause.
 --
 -- question_179-184 come from the N17 Sept questionnaire. question_184
--- is a 1-10 life-satisfaction item — question_37 is the 1-5 statement
+-- is a 0-10 life-satisfaction item — question_37 is the 1-5 statement
 -- version, keep them apart.
 -- ─────────────────────────────────────────────────────────────
 
@@ -267,7 +267,7 @@ with question_mapping as (
     union all select 'question_181', 'questions', 'I understand the importance of values in making major decisions of my life', 'Importance of values in major life decisions'
     union all select 'question_182', 'questions', 'I have my reasonably well-crafted provisional purpose statement', 'Have a provisional purpose statement'
     union all select 'question_183', 'questions', 'I aspire for a higher goal and purpose in my life', 'Aspire for a higher goal and purpose'
-    union all select 'question_184', 'questions', 'All things considered, how satisfied are you with your life as a whole?', 'Life satisfaction (1-10 scale)'
+    union all select 'question_184', 'questions', 'All things considered, how satisfied are you with your life as a whole?', 'Life satisfaction (0-10 scale)'
 
     -- ── Finance ───────────────────────────────────────────────
     union all select 'finance_1', 'finance', 'Quote a figure of the monthly income (INR) that you think will make you feel financially secure At the age of 25 years', null
