@@ -102,8 +102,8 @@ models:
         - Previously SIW
         - Social Impact Work
         - Student
-  - name: Person Years of Social Action as on 31st Mar'25
-    description: Years of social action experience (rounded to 1 decimal)
+  - name: Person Years of Social Contribution as on 31st Mar'26
+    description: Years of social contribution experience (rounded to 1 decimal)
   - name: Education_Status
     description: Education level classification
     tests:

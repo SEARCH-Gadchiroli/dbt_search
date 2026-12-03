@@ -392,92 +392,86 @@ sources:
           - name: taluka
             description: Taluka name
   - name: tribal_health
-    description: "Tribal Health Education Data "
-    schema: staging_tribal_health_education_data_1  # Update this to match your actual schema name
+    description: "Tribal Health Education Frappe Data"
+    schema: staging_tribal_health_education_data_1
     tables:
-      - name: Health_Education
-        identifier: Health_Education  # Update this to match the actual table name in your database
-        description: "Health education session data including topics, locations, participants, and villages covered"
+      - name: tabVillage_Health_Education
+        identifier: tabVillage_Health_Education_684
+        description: "Parent DocType for Village Health Education sessions"
         columns:
+          - name: name
+            description: "Unique document ID / Session ID"
+            tests:
+              - not_null
+              - unique
           - name: date
             description: "Date of the health education session"
-            data_type: date
-            
-          - name: select_the_health_education_topics_you_can_choose_more_than_one
-            description: "Health education topics selected for the session"
-            data_type: text
-            
+          - name: village
+            description: "Link to Village Profile"
           - name: area
-            description: "Area where health education was conducted"
-            data_type: text
-            
-          - name: villages_in_karwafa_area
-            description: "Villages in Karwafa area covered"
-            data_type: text
-            
-          - name: villages_in_pendhari_area
-            description: "Villages in Pendhari area covered"
-            data_type: text
-            
-          - name: villages_in_dhanora_area
-            description: "Villages in Dhanora area covered"
-            data_type: text
-            
-          - name: villages_in_rangi_area
-            description: "Villages in Rangi area covered"
-            data_type: text
-            
-          - name: villages_in_murumgao_area
-            description: "Villages in Murumgao area covered"
-            data_type: text
-            
-          - name: was_health_education_session_conducted
+            description: "Area where session was conducted"
+          - name: session_conducted
             description: "Whether the health education session was conducted (Yes/No)"
-            data_type: text
-            
-          - name: reason_for_not_conducting_session
+          - name: reason_for_not_conducting
             description: "Reason provided if session was not conducted"
-            data_type: text
-            
-          - name: in_how_many_places_was_health_education_conducted_
+          - name: number_of_places
             description: "Number of places where health education was conducted"
-            data_type: number
-            
-          - name: location_1_name
-            description: "Name of location 1"
-            data_type: text
-            
-          - name: location_1_number_of_participants
-            description: "Number of participants at location 1"
-            data_type: number
-            
-          - name: location_2_name
-            description: "Name of location 2"
-            data_type: text
-            
-          - name: location_2_number_of_participants
-            description: "Number of participants at location 2"
-            data_type: number
-            
-          - name: location_3_name
-            description: "Name of location 3"
-            data_type: text
-            
-          - name: location_3_number_of_participants
-            description: "Number of participants at location 3"
-            data_type: number
-            
-          - name: location_4_name
-            description: "Name of location 4"
-            data_type: text
-            
-          - name: location_4_number_of_participants
-            description: "Number of participants at location 4"
-            data_type: number
-            
           - name: total_number_of_participants
             description: "Total number of participants across all locations"
-            data_type: number
+          - name: village_patil_met
+            description: "Whether Village Patil was met (Yes/No)"
+          - name: village_patil_name
+            description: "Name of Village Patil"
+          - name: village_patil_feedback
+            description: "Feedback received from Village Patil"
+          - name: reason_for_not_meeting_patil
+            description: "Reason for not meeting Village Patil"
+          - name: search_driver_name
+            description: "Name of the driver"
+          - name: health_educator_name
+            description: "Name of the health educator"
+          - name: raw_village_health_education
+            description: "Link to raw village health education submission"
+          - name: docstatus
+            description: "Frappe document status (0=Draft, 1=Submitted, 2=Cancelled)"
+          - name: modified
+            description: "Last modified timestamp for deduplication"
+
+      - name: tabVillage_Health_Education_Topic
+        identifier: tabVillage_Health_Education_Topic_bc6
+        description: "Child DocType for topics covered in Village Health Education sessions"
+        columns:
+          - name: name
+            description: "Unique child row ID"
+          - name: parent
+            description: "Reference to parent tabVillage_Health_Education name"
+          - name: parenttype
+            description: "Parent DocType name (Village Health Education)"
+          - name: parentfield
+            description: "Parent fieldname (topics)"
+          - name: idx
+            description: "Sequence index of topic"
+          - name: topic
+            description: "Topic name covered"
+
+      - name: tabVillage_Health_Education_Location
+        identifier: tabVillage_Health_Education_Location
+        description: "Child DocType for locations covered in Village Health Education sessions"
+        columns:
+          - name: name
+            description: "Unique child row ID"
+          - name: parent
+            description: "Reference to parent tabVillage_Health_Education name"
+          - name: parenttype
+            description: "Parent DocType name (Village Health Education)"
+          - name: parentfield
+            description: "Parent fieldname (locations)"
+          - name: idx
+            description: "Sequence index of location"
+          - name: location_name
+            description: "Name of the location"
+          - name: number_of_participants
+            description: "Number of participants at this location"
 
   - name: mental_health
     description: Mental health chatbot screening data from Frappe/Glific via Airbyte

@@ -60,7 +60,20 @@ with source_data as (
             else round(
                 trim(person_years_of_social_action_as_on_31st_march_latest::text)::numeric,
                 1)
-        end                                                as person_years_social_action
+        end                                                as person_years_social_action,
+        case
+            when trim(person_years_of_social_action_as_on_31st_march_2025::text) = ''    then null
+            when person_years_of_social_action_as_on_31st_march_2025 is null        then null
+            when upper(trim(person_years_of_social_action_as_on_31st_march_2025::text))
+                 in ('NA', 'N/A')                                                     then null
+            when trim(person_years_of_social_action_as_on_31st_march_2025::text)
+                 !~ '^[0-9]+(\.[0-9]+)?$'                                             then null
+            else round(
+                trim(person_years_of_social_action_as_on_31st_march_2025::text)::numeric,
+                1)
+        end                                                as person_years_social_action_2025,
+        nullif(upper(trim(started_siw_in_2025_26::text)), '')  as started_siw_in_2025_26,
+        nullif(upper(trim(started_siw_in_2026_27::text)), '')  as started_siw_in_2026_27
     from {{ source('nirman', 'demographics_raw') }}
 ),
 
@@ -117,6 +130,9 @@ cleaned_data as (
         trim(level_of_education)     as level_of_education,
         trim(current_status_of_work) as current_status_of_work_raw,
         person_years_social_action,
+        person_years_social_action_2025,
+        started_siw_in_2025_26,
+        started_siw_in_2026_27,
 
         -- raw location fields preserved for audit
         trim(native_state)           as raw_state,
@@ -283,12 +299,35 @@ location_normalized as (
                 then 'Chhattisgarh'
             when lower(trim(raw_state)) in ('goa')
                 then 'Goa'
-            when lower(trim(raw_state)) in ('j&k','jammu & kashmir','jammu and kashmir','jk')
+            when lower(trim(raw_state)) in ('j&k','j & k','jammu & kashmir','jammu and kashmir','jammu kashmir','jk')
                 then 'Jammu and Kashmir'
-            when lower(trim(raw_state)) in ('chandigarh')
+            when lower(trim(raw_state)) in ('chandigarh','chd')
                 then 'Chandigarh'
             when lower(trim(raw_state)) in ('puducherry','pondicherry','py')
                 then 'Puducherry'
+            when lower(trim(raw_state)) in ('arunachal pradesh','arunachal','ar')
+                then 'Arunachal Pradesh'
+            when lower(trim(raw_state)) in (
+                'dadra & haveli','dadra and haveli','dadra & nagar haveli','dadra and nagar haveli',
+                'daman & diu','daman and diu',
+                'dadra & nagar haveli and daman & diu','dadra and nagar haveli and daman and diu',
+                'dnh','dnhdd'
+            )
+                then 'Dadra and Nagar Haveli and Daman and Diu'
+            when lower(trim(raw_state)) in ('ladakh','leh','leh ladakh','la')
+                then 'Ladakh'
+            when lower(trim(raw_state)) in ('lakshadweep','lakshadweep islands','ld')
+                then 'Lakshadweep'
+            when lower(trim(raw_state)) in ('manipur','mn')
+                then 'Manipur'
+            when lower(trim(raw_state)) in ('meghalaya','ml')
+                then 'Meghalaya'
+            when lower(trim(raw_state)) in ('mizoram','mz')
+                then 'Mizoram'
+            when lower(trim(raw_state)) in ('nagaland','nl')
+                then 'Nagaland'
+            when lower(trim(raw_state)) in ('tripura','tr')
+                then 'Tripura'
 
             -- State blank but district implies Maharashtra
             when (raw_state is null or trim(raw_state) = '')
@@ -494,7 +533,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Akola' and upper(trim(raw_tehsil)) in (
                 'PATUR') then 'Patur'
             when district_normalized = 'Akola' and upper(trim(raw_tehsil)) in (
-                'MURTAJAPUR','MURTIZAPUR') then 'Murtajapur'
+                'MURTAJAPUR','MURTIZAPUR') then 'Murtijapur'
             when district_normalized = 'Akola' and upper(trim(raw_tehsil)) in (
                 'BARSHITAKLI') then 'Barshitakli'
 
@@ -506,7 +545,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'BHATKULI','BHATUKALI') then 'Bhatkuli'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
-                'CHANDURBAZAR','CHANDUR BAZAR','CHANDUR BAZAAR','CHANDUR BAZZAR') then 'Chandurbazar'
+                'CHANDURBAZAR','CHANDUR BAZAR','CHANDUR BAZAAR','CHANDUR BAZZAR') then 'Chandur Bazar'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'MORSHI') then 'Morshi'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
@@ -514,15 +553,17 @@ tehsil_normalized_cte as (
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'DHARNI') then 'Dharni'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
+                'CHIKHALDARA','CHIKHALDHARA','CHIKALDARA') then 'Chikhaldara'
+            when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'DARYAPUR') then 'Daryapur'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'ANJANGAON SURJI','ANJANGAON-SURJI','ANJANGAON') then 'Anjangaon Surji'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
-                'CHANDUR','CHANDUR RAILWAY') then 'Chandur'
+                'CHANDUR','CHANDUR RAILWAY') then 'Chandur Railway'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
-                'DHAMANGAON','DHAMANGAON RAILWAY') then 'Dhamangaon'
+                'DHAMANGAON','DHAMANGAON RAILWAY') then 'Dhamangaon Railway'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
-                'TIOSA') then 'Tiosa'
+                'TIOSA','TEOSA') then 'Teosa'
             when district_normalized = 'Amravati' and upper(trim(raw_tehsil)) in (
                 'WARUD') then 'Warud'
 
@@ -530,13 +571,15 @@ tehsil_normalized_cte as (
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
                 'AURANGABAD','AURNAGBAD','AURANGBAD') then 'Aurangabad'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
+                'CHAUKA') then 'Chauka'
+            when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
                 'KANNAD') then 'Kannad'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
-                'SOEGAON') then 'Soegaon'
+                'SOEGAON','SOYGAON') then 'Soygaon'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
                 'SILLOD') then 'Sillod'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
-                'PHULAMBRI','PHULAMBARI') then 'Phulambri'
+                'PHULAMBRI','PHULAMBARI','FULAMBARI','FULAMBRI') then 'Fulambari'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
                 'KHULDABAD','KHULTABAD') then 'Khuldabad'
             when district_normalized = 'Aurangabad' and upper(trim(raw_tehsil)) in (
@@ -554,9 +597,11 @@ tehsil_normalized_cte as (
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
                 'PATODA') then 'Patoda'
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
-                'SHIRUR KASAR','SHIRUR (KASAR)','SHIRUR-KASAR') then 'Shirur Kasar'
+                'SHIRUR KASAR','SHIRUR (KASAR)','SHIRUR-KASAR') then 'Shirur-Kasar'
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
-                'GEORAI','GEVRAI','DHARUR') then 'Georai'
+                'GEORAI','GEVRAI') then 'Georai'
+            when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
+                'DHARUR','DHAROOR') then 'Dharur'
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
                 'MAJALGAON') then 'Majalgaon'
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
@@ -566,7 +611,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
                 'PARLI','PARLI VAIJANATH','PADALI') then 'Parli'
             when district_normalized = 'Beed' and upper(trim(raw_tehsil)) in (
-                'AMBAJOGAI','AMBEJOGAI') then 'Ambajogai'
+                'AMBAJOGAI','AMBEJOGAI') then 'Ambejogai'
 
             -- ── Bhandara ───────────────────────────────────────────────────
             when district_normalized = 'Bhandara' and upper(trim(raw_tehsil)) in (
@@ -586,13 +631,13 @@ tehsil_normalized_cte as (
 
             -- ── Buldhana ───────────────────────────────────────────────────
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
-                'BULDHANA','BULDANA') then 'Buldhana'
+                'BULDHANA','BULDANA') then 'Buldana'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
-                'CHIKHLI') then 'Chikhli'
+                'CHIKHLI','CHIKLI') then 'Chikli'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
-                'DEULGAON RAJA','DEULGAON-RAJA','DEULGOAN RAJA') then 'Deulgaon Raja'
+                'DEULGAON RAJA','DEULGAON-RAJA','DEULGOAN RAJA') then 'Deulgaon-Raja'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
-                'JALGAON JAMOD','JALGAON (JAMOD)','JALGAON') then 'Jalgaon Jamod'
+                'JALGAON JAMOD','JALGAON-JAMOD','JALGAON (JAMOD)','JALGAON') then 'Jalgaon-Jamod'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
                 'KHAMGAON','KHAMGAO') then 'Khamgaon'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
@@ -610,7 +655,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
                 'SHEGAON') then 'Shegaon'
             when district_normalized = 'Buldhana' and upper(trim(raw_tehsil)) in (
-                'SINDKHED RAJA','SINDKHED-RAJA','SINKHED RAJA','SHINDKHED RAJA') then 'Sindkhed Raja'
+                'SINDKHED RAJA','SINDKHED-RAJA','SINKHED RAJA','SHINDKHED RAJA') then 'Sindkhed-Raja'
 
             -- ── Chandrapur ─────────────────────────────────────────────────
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
@@ -618,13 +663,15 @@ tehsil_normalized_cte as (
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
                 'BALLARPUR','BALLARSHA','BALLHARSHA') then 'Ballarpur'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'WARORA','SAWALI') then 'Warora'
+                'WARORA') then 'Warora'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'BHADRAVATI','BHADRAWATI','POMBHURNA') then 'Bhadravati'
+                'BHADRAVATI','BHADRAWATI') then 'Bhadravati'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'BRAHMAPURI','BRAMHAPURI','BRAMHPURI','BRAHAMAPURI') then 'Brahmapuri'
+                'POMBHURNA','POMBURNA') then 'Pomburna'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'NAGBHID') then 'Nagbhid'
+                'BRAHMAPURI','BRAMHAPURI','BRAMHPURI','BRAHAMAPURI') then 'Bramhapuri'
+            when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
+                'NAGBHID','NAGBHIR') then 'Nagbhir'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
                 'SINDEWAHI') then 'Sindewahi'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
@@ -632,15 +679,15 @@ tehsil_normalized_cte as (
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
                 'MUL') then 'Mul'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'SAOLI') then 'Saoli'
+                'SAOLI','SAWALI') then 'Saoli'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'GONDPIMPRI','GONDPIPARI') then 'Gondpimpri'
+                'GONDPIMPRI','GONDPIPARI','GONDPIPRI') then 'Gondpipri'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
                 'RAJURA') then 'Rajura'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
                 'KORPANA') then 'Korpana'
             when district_normalized = 'Chandrapur' and upper(trim(raw_tehsil)) in (
-                'JIVATI','JIWATI') then 'Jivati'
+                'JIVATI','JIWATI') then 'Jiwati'
 
             -- ── Dhule ──────────────────────────────────────────────────────
             when district_normalized = 'Dhule' and upper(trim(raw_tehsil)) in (
@@ -650,7 +697,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Dhule' and upper(trim(raw_tehsil)) in (
                 'SHIRPUR') then 'Shirpur'
             when district_normalized = 'Dhule' and upper(trim(raw_tehsil)) in (
-                'SHINDKHEDA','SINDKHEDA') then 'Shindkheda'
+                'SHINDKHEDA','SINDKHEDA') then 'Sindkheda'
 
             -- ── Gadchiroli ─────────────────────────────────────────────────
             when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
@@ -670,9 +717,11 @@ tehsil_normalized_cte as (
             when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
                 'KORCHI') then 'Korchi'
             when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
-                'AHERI','ETAPALLI') then 'Aheri'
+                'AHERI') then 'Aheri'
             when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
-                'BHAMRAGAD','BHAMRAGARH') then 'Bhamragad'
+                'ETAPALLI','ETAPALI') then 'Etapalli'
+            when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
+                'BHAMRAGAD','BHAMRAGARH','BHAMARAGAD') then 'Bhamaragad'
             when district_normalized = 'Gadchiroli' and upper(trim(raw_tehsil)) in (
                 'SIRONCHA') then 'Sironcha'
 
@@ -691,7 +740,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Gondia' and upper(trim(raw_tehsil)) in (
                 'SALEKASA') then 'Salekasa'
             when district_normalized = 'Gondia' and upper(trim(raw_tehsil)) in (
-                'SADAK ARJUNI','SADAK-ARJUNI') then 'Sadak Arjuni'
+                'SADAK ARJUNI','SADAK-ARJUNI') then 'Sadak-Arjuni'
             when district_normalized = 'Gondia' and upper(trim(raw_tehsil)) in (
                 'DEORI') then 'Deori'
 
@@ -699,13 +748,13 @@ tehsil_normalized_cte as (
             when district_normalized = 'Hingoli' and upper(trim(raw_tehsil)) in (
                 'HINGOLI') then 'Hingoli'
             when district_normalized = 'Hingoli' and upper(trim(raw_tehsil)) in (
-                'KALAMNURI') then 'Kalamnuri'
+                'KALAMNURI','KALMNURI') then 'Kalmnuri'
             when district_normalized = 'Hingoli' and upper(trim(raw_tehsil)) in (
                 'SENGAON','SENGAO') then 'Sengaon'
             when district_normalized = 'Hingoli' and upper(trim(raw_tehsil)) in (
-                'AUNDHA NAGNATH','AUNDHA','AUNDHA-NAGNATH') then 'Aundha Nagnath'
+                'AUNDHA NAGNATH','AUNDHA','AUNDHA-NAGNATH') then 'Aundha'
             when district_normalized = 'Hingoli' and upper(trim(raw_tehsil)) in (
-                'BASMAT','BASMATH') then 'Basmat'
+                'BASMAT','BASMATH') then 'Basmath'
 
             -- ── Jalgaon ────────────────────────────────────────────────────
             when district_normalized = 'Jalgaon' and upper(trim(raw_tehsil)) in (
@@ -721,7 +770,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Jalgaon' and upper(trim(raw_tehsil)) in (
                 'RAVER') then 'Raver'
             when district_normalized = 'Jalgaon' and upper(trim(raw_tehsil)) in (
-                'MUKTAINAGAR','MUKTAI NAGAR','MUKTAINAGAR (EDALABAD)') then 'Muktainagar'
+                'MUKTAINAGAR','MUKTAI NAGAR','MUKTAINAGAR (EDALABAD)','EDLABAD') then 'Edlabad'
             when district_normalized = 'Jalgaon' and upper(trim(raw_tehsil)) in (
                 'BODWAD') then 'Bodwad'
             when district_normalized = 'Jalgaon' and upper(trim(raw_tehsil)) in (
@@ -749,7 +798,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Jalna' and upper(trim(raw_tehsil)) in (
                 'AMBAD') then 'Ambad'
             when district_normalized = 'Jalna' and upper(trim(raw_tehsil)) in (
-                'GHANSAWANGI','GHANSAVANGI') then 'Ghansawangi'
+                'GHANSAWANGI','GHANSAVANGI') then 'Ghansavangi'
             when district_normalized = 'Jalna' and upper(trim(raw_tehsil)) in (
                 'PARTUR') then 'Partur'
             when district_normalized = 'Jalna' and upper(trim(raw_tehsil)) in (
@@ -765,11 +814,11 @@ tehsil_normalized_cte as (
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
                 'SHAHUWADI') then 'Shahuwadi'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
-                'HATKANANGALE','HATKANANGLE','HATKANANAGALE','HATKANANANGLE','ICHALKARANJI') then 'Hatkanangale'
+                'HATKANANGALE','HATKANANGLE','HATKANANAGALE','HATKANANANGLE','HATKALANGALE','ICHALKARANJI') then 'Hatkalangale'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
                 'SHIROL') then 'Shirol'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
-                'GAGANBAWADA','GAGANBAVADA','GAGAN BAWADA') then 'Gaganbawada'
+                'GAGANBAWADA','GAGANBAVADA','GAGAN BAWADA','GAGAN-BAWADA') then 'Gagan-Bawada'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
                 'RADHANAGARI','RADHANAGRI') then 'Radhanagari'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
@@ -777,7 +826,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
                 'BHUDARGAD') then 'Bhudargad'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
-                'AJARA','AJRA') then 'Ajara'
+                'AJARA','AJRA') then 'Ajra'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
                 'GADHINGLAJ','GADHINGALAJ') then 'Gadhinglaj'
             when district_normalized = 'Kolhapur' and upper(trim(raw_tehsil)) in (
@@ -803,19 +852,15 @@ tehsil_normalized_cte as (
             when district_normalized = 'Latur' and upper(trim(raw_tehsil)) in (
                 'DEONI') then 'Deoni'
             when district_normalized = 'Latur' and upper(trim(raw_tehsil)) in (
-                'SHIRUR ANANTPAL','SHIRUR (ANANTPAL)','SHIRUR ANANTAPAL') then 'Shirur Anantpal'
+                'SHIRUR ANANTPAL','SHIRUR (ANANTPAL)','SHIRUR ANANTAPAL','SHIRUR-ANANTPAL') then 'Shirur-Anantpal'
 
             -- ── Mumbai City ────────────────────────────────────────────────
             when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
-                'FORT','MUMBAI CITY','MUMBAI','MUMBAI (CITY)','MUMBAI C') then 'Fort'
-            when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
-                'BYCULLA') then 'Byculla'
-            when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
-                'KURLA','MUMBAI SUBURBAN') then 'Kurla'
+                'FORT','BYCULLA','MUMBAI CITY','MUMBAI','MUMBAI (CITY)','MUMBAI C') then 'Mumbai'
 
             -- ── Mumbai Suburban ────────────────────────────────────────────
             when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
-                'ANDHERI','MUMBAI SUBURBAN','MUMBAI','MUMBAI (SUBURBAN)','MUMBAI SUB') then 'Andheri'
+                'ANDHERI','MUMBAI SUBURBAN','MUMBAI (SUBURBAN)','MUMBAI SUB') then 'Andheri'
             when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
                 'BORIVALI') then 'Borivali'
             when district_normalized = 'Mumbai' and upper(trim(raw_tehsil)) in (
@@ -833,17 +878,19 @@ tehsil_normalized_cte as (
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
                 'KALMESHWAR','KALAMESHWAR') then 'Kalmeshwar'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
-                'SAVNER','SAONER') then 'Savner'
+                'SAVNER','SAONER') then 'Saoner'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
                 'PARSEONI') then 'Parseoni'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
                 'RAMTEK') then 'Ramtek'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
-                'KAMPTEE') then 'Kamptee'
+                'KAMPTEE','KAMTHI') then 'Kamthi'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
-                'UMRED') then 'Umred'
+                'UMRED','UMRER') then 'Umrer'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
-                'KUHI','BHIWAPUR') then 'Kuhi'
+                'KUHI') then 'Kuhi'
+            when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
+                'BHIWAPUR') then 'Bhiwapur'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
                 'MAUDA','MOUDA') then 'Mauda'
             when district_normalized = 'Nagpur' and upper(trim(raw_tehsil)) in (
@@ -897,11 +944,11 @@ tehsil_normalized_cte as (
             when district_normalized = 'Nandurbar' and upper(trim(raw_tehsil)) in (
                 'AKKALKUWA') then 'Akkalkuwa'
             when district_normalized = 'Nandurbar' and upper(trim(raw_tehsil)) in (
-                'AKRANI') then 'Akrani'
+                'AKRANI','AKARNI','DHADGAON') then 'Akarni'
 
             -- ── Nashik ─────────────────────────────────────────────────────
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'NASHIK','NASIK') then 'Nashik'
+                'NASHIK','NASIK') then 'Nasik'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'IGATPURI','IGATPURU') then 'Igatpuri'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
@@ -909,23 +956,23 @@ tehsil_normalized_cte as (
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'DINDORI') then 'Dindori'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'PETH') then 'Peth'
+                'PETH','PEINT') then 'Peint'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'KALWAN') then 'Kalwan'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'SURGANA','SATANA') then 'Surgana'
+                'SURGANA') then 'Surgana'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'CHANDWAD','CHANDVAD') then 'Chandwad'
+                'CHANDWAD','CHANDVAD') then 'Chandvad'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'DEOLA') then 'Deola'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'BAGLAN','BAGLAN (SATANA)') then 'Baglan'
+                'BAGLAN','BAGLAN (SATANA)','SATANA') then 'Baglan'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'MALEGAON','MALEGAON (N)','MALEGAON N') then 'Malegaon'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'NANDGAON') then 'Nandgaon'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
-                'YEOLA','YEVLA') then 'Yeola'
+                'YEOLA','YEVLA') then 'Yevla'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
                 'NIPHAD') then 'Niphad'
             when district_normalized = 'Nashik' and upper(trim(raw_tehsil)) in (
@@ -955,7 +1002,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
                 'VASAI','VASAI-VIRAR','WASAI') then 'Vasai'
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
-                'DAHANU') then 'Dahanu'
+                'DAHANU','DAHANAU') then 'Dahanau'
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
                 'TALASARI') then 'Talasari'
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
@@ -965,7 +1012,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
                 'VIKRAMGAD','VIKRAMGARH') then 'Vikramgad'
             when district_normalized = 'Palghar' and upper(trim(raw_tehsil)) in (
-                'WADA','VADA') then 'Wada'
+                'WADA','VADA') then 'Vada'
 
             -- ── Parbhani ───────────────────────────────────────────────────
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
@@ -975,7 +1022,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
                 'PATHRI') then 'Pathri'
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
-                'MANWATH','MANVAT') then 'Manwath'
+                'MANWATH','MANVAT','MANWAT') then 'Manwat'
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
                 'JINTUR') then 'Jintur'
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
@@ -985,7 +1032,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
                 'PALAM') then 'Palam'
             when district_normalized = 'Parbhani' and upper(trim(raw_tehsil)) in (
-                'SAILU','SELU') then 'Sailu'
+                'SAILU','SELU') then 'Selu'
 
             -- ── Pune ───────────────────────────────────────────────────────
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
@@ -999,13 +1046,13 @@ tehsil_normalized_cte as (
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
                 'AMBEGAON','AMBEGAON (GHODEGAON)') then 'Ambegaon'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
-                'MAVAL','MAWAL','MAVAL (VADGAON)') then 'Maval'
+                'MAVAL','MAWAL','MAVAL (VADGAON)') then 'Mawal'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
                 'MULSHI') then 'Mulshi'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
                 'SHIRUR','SHIRUR (PUNE)','SHIRUR PUNE') then 'Shirur'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
-                'PURANDAR','PURANDHAR','PURANDHAR (SASWAD)','PURANDAR (SASWAD)','PURANDHAR SASWAD') then 'Purandar'
+                'PURANDAR','PURANDHAR','PURANDHAR (SASWAD)','PURANDAR (SASWAD)','PURANDHAR SASWAD') then 'Purandhar'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
                 'VELHE') then 'Velhe'
             when district_normalized = 'Pune' and upper(trim(raw_tehsil)) in (
@@ -1053,7 +1100,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
                 'RATNAGIRI') then 'Ratnagiri'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
-                'SANGAMESHWAR','SANGAMESWAR') then 'Sangameshwar'
+                'SANGAMESHWAR','SANGAMESWAR','SANGMESHWAR') then 'Sangmeshwar'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
                 'LANJA') then 'Lanja'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
@@ -1061,7 +1108,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
                 'CHIPLUN') then 'Chiplun'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
-                'GUHAGAR') then 'Guhagar'
+                'GUHAGAR','GUHAGHAR') then 'Guhaghar'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
                 'DAPOLI') then 'Dapoli'
             when district_normalized = 'Ratnagiri' and upper(trim(raw_tehsil)) in (
@@ -1077,13 +1124,15 @@ tehsil_normalized_cte as (
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
                 'TASGAON') then 'Tasgaon'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
-                'JAT') then 'Jat'
+                'JAT','JATH') then 'Jath'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
                 'WALWA','WALWA (ISLAMPUR)') then 'Walwa'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
                 'SHIRALA') then 'Shirala'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
-                'KHANAPUR','KADEGAON','KADEGAO','KHANPUR-VITA') then 'Khanapur'
+                'KHANAPUR','KHANPUR-VITA') then 'Khanapur'
+            when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
+                'KADEGAON','KADEGAO') then 'Kadegaon'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
                 'ATPADI') then 'Atpadi'
             when district_normalized = 'Sangli' and upper(trim(raw_tehsil)) in (
@@ -1111,19 +1160,19 @@ tehsil_normalized_cte as (
             when district_normalized = 'Satara' and upper(trim(raw_tehsil)) in (
                 'JAOLI') then 'Jaoli'
             when district_normalized = 'Satara' and upper(trim(raw_tehsil)) in (
-                'MAHABALESHWAR','MAHABALESWAR','MAHABLESHWAR') then 'Mahabaleshwar'
+                'MAHABALESHWAR','MAHABALESWAR','MAHABLESHWAR') then 'Mahableshwar'
 
             -- ── Sindhudurg ─────────────────────────────────────────────────
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
-                'KANKAVLI') then 'Kankavli'
+                'KANKAVLI','KANKAVALI') then 'Kankavali'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
                 'VAIBHAVWADI','VAIBHAV WADI','VAIBHAVAWADI') then 'Vaibhavwadi'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
                 'DEVGAD') then 'Devgad'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
-                'MALVAN','MALWAN') then 'Malvan'
+                'MALVAN','MALWAN') then 'Malwan'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
-                'SAWANTWADI','SAVANTVADI','SAWANT WADI') then 'Sawantwadi'
+                'SAWANTWADI','SAVANTVADI','SAWANT WADI') then 'Savantwadi'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
                 'KUDAL') then 'Kudal'
             when district_normalized = 'Sindhudurg' and upper(trim(raw_tehsil)) in (
@@ -1143,13 +1192,13 @@ tehsil_normalized_cte as (
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
                 'KARMALA') then 'Karmala'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
-                'MADHA') then 'Madha'
+                'MADHA','MHADA') then 'Madha'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
                 'MALSHIRAS','MALSIRAS') then 'Malshiras'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
                 'MANGALVEDHE','MANGALWEDHA') then 'Mangalvedhe'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
-                'MOHOL','MHADA') then 'Mohol'
+                'MOHOL') then 'Mohol'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
                 'PANDHARPUR') then 'Pandharpur'
             when district_normalized = 'Solapur' and upper(trim(raw_tehsil)) in (
@@ -1181,7 +1230,7 @@ tehsil_normalized_cte as (
             when district_normalized = 'Wardha' and upper(trim(raw_tehsil)) in (
                 'DEOLI') then 'Deoli'
             when district_normalized = 'Wardha' and upper(trim(raw_tehsil)) in (
-                'HINGANGHAT','HINGANGHAAT') then 'Hinganghat'
+                'HINGANGHAT','HINGANGHAAT','HINGANGAHT') then 'Hingangaht'
             when district_normalized = 'Wardha' and upper(trim(raw_tehsil)) in (
                 'SAMUDRAPUR','SAMUDRPUR') then 'Samudrapur'
             when district_normalized = 'Wardha' and upper(trim(raw_tehsil)) in (
@@ -1227,9 +1276,9 @@ tehsil_normalized_cte as (
             when district_normalized = 'Yavatmal' and upper(trim(raw_tehsil)) in (
                 'RALEGAON') then 'Ralegaon'
             when district_normalized = 'Yavatmal' and upper(trim(raw_tehsil)) in (
-                'BABHULGAON') then 'Babhulgaon'
+                'BABHULGAON','BABULGAON') then 'Babulgaon'
             when district_normalized = 'Yavatmal' and upper(trim(raw_tehsil)) in (
-                'ZARI JAMANI','ZARI-JAMANI','ZARIJAMANI','JARI JAMANI','ZARI (JAMNI)') then 'Zari Jamani'
+                'ZARI JAMANI','ZARI-JAMANI','ZARIJAMANI','JARI JAMANI','ZARI (JAMNI)','ZARI ZAMNI') then 'Zari Zamni'
             when district_normalized = 'Yavatmal' and upper(trim(raw_tehsil)) in (
                 'WANI') then 'Wani'
             when district_normalized = 'Yavatmal' and upper(trim(raw_tehsil)) in (
@@ -1446,6 +1495,9 @@ select
     educational_stream_1,
     current_status_of_work,
     person_years_social_action,
+    person_years_social_action_2025,
+    started_siw_in_2025_26,
+    started_siw_in_2026_27,
     education_status,
 
     state_normalized                as native_state,

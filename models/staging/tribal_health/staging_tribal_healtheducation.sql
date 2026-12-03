@@ -2,61 +2,56 @@
 
 with source_data as (
     select * 
-    from {{ source('tribal_health', 'Health_Education') }}
+    from {{ source('tribal_health', 'tabVillage_Health_Education') }}
+    where date is not null
+      and (docstatus < 2 or docstatus is null)
+),
+
+deduped as (
+    select
+        *,
+        row_number() over (
+            partition by name
+            order by modified desc
+        ) as rn
+    from source_data
 ),
 
 cleaned as (
     select
+        name as session_id,
+        
         -- Date field
         {{ validate_date('date') }} as date,
         
-        -- Health education topics - normalize known duplicates before storing
-        -- मच्छरदाणी and मच्छरदाणीचा वापर are the same topic; standardize to मच्छरदाणीचा वापर
-        replace(
-            trim("select_the_health_education_topics_you_can_choose_more_than_one"),
-            'मच्छरदाणी ',
-            'मच्छरदाणीचा वापर '
-        ) as health_education_topics,
+        -- Village & Area
+        nullif(trim(village), '') as village,
+        nullif(trim(area), '')    as area,
         
-        -- Area - trim whitespace to fix धानोरा double-counting
-        trim(area) as area,
+        -- Session status
+        trim(session_conducted)          as session_conducted,
+        trim(reason_for_not_conducting)  as reason_for_not_conducting_session,
         
-        -- Villages by area (separate columns, trim whitespace and nullify empty strings)
-        nullif(trim(villages_in_karwafa_area), '')   as villages_in_karwafa_area,
-        nullif(trim(villages_in_pendhari_area), '')  as villages_in_pendhari_area,
-        nullif(trim(villages_in_dhanora_area), '')   as villages_in_dhanora_area,
-        nullif(trim(villages_in_rangi_area), '')     as villages_in_rangi_area,
-        nullif(trim(villages_in_murumgao_area), '')  as villages_in_murumgao_area,
+        -- Counts
+        cast(number_of_places as integer)             as number_of_places,
+        cast(total_number_of_participants as integer) as total_number_of_participants,
         
-        -- Session conducted
-        "was_health_education_session_conducted_" as session_conducted,
+        -- Staff & Logistics
+        nullif(trim(health_educator_name), '') as health_educator_name,
+        nullif(trim(search_driver_name), '')   as search_driver_name,
         
-        -- Reason for not conducting
-        reason_for_not_conducting_session,
+        -- Village Patil engagement
+        trim(village_patil_met)                  as village_patil_met,
+        nullif(trim(village_patil_name), '')     as village_patil_name,
+        nullif(trim(village_patil_feedback), '') as village_patil_feedback,
+        nullif(trim(reason_for_not_meeting_patil), '') as reason_for_not_meeting_patil,
         
-        -- Number of locations
-        "in_how_many_places_was_health_education_conducted_" as number_of_locations,
-        
-        -- Location 1
-        "location_1_name"                    as location_1_name,
-        "location_1_number_of_participants"  as location_1_participants,
-        
-        -- Location 2
-        "location_2_name"                    as location_2_name,
-        "location_2_number_of_participants"  as location_2_participants,
-        
-        -- Location 3
-        "location_3_name"                    as location_3_name,
-        "location_3_number_of_participants"  as location_3_participants,
-        
-        -- Location 4
-        "location_4_name"                    as location_4_name,
-        "location_4_number_of_participants"  as location_4_participants,
-        
-        -- Total participants
-        total_number_of_participants
-        
-    from source_data
+        -- Source audit
+        nullif(trim(raw_village_health_education), '') as raw_village_health_education,
+        modified as _modified_at
+
+    from deduped
+    where rn = 1
 )
 
 select * from cleaned
